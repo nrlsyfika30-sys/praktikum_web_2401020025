@@ -3,6 +3,7 @@
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\BukuController;
 
 
 // FUNGSI STATUS STOK
@@ -539,3 +540,7 @@ Route::delete('/produk/{id}', function (int $id) {
     }
 
 })->name('produk.destroy');
+
+Route::get('/buku', [BukuController::class, 'index']);
+
+Route::get('/buku/{kode}', [BukuController::class, 'show']);
