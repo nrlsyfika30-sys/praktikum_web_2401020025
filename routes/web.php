@@ -1,10 +1,10 @@
+
 <?php
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\BukuController;
-
 
 // FUNGSI STATUS STOK
 function statusStok(int $stok): string
@@ -20,18 +20,13 @@ function statusStok(int $stok): string
     return 'Tersedia';
 }
 
-
 // READ + PENCARIAN + FILTER
 Route::get('/produk', function (Request $request) {
 
     $kataKunci = trim((string) $request->query('q', ''));
-    $kategoriProdukId = $request->query(
-        'kategori_produk_id',
-        ''
-    );
+    $kategoriProdukId = $request->query('kategori_produk_id', '');
 
     try {
-
         $pdo = DB::connection()->getPdo();
 
         $sql = 'SELECT pr.id,
@@ -50,7 +45,6 @@ Route::get('/produk', function (Request $request) {
 
         // PENCARIAN
         if ($kataKunci !== '') {
-
             $sql .= ' AND (
                 pr.kode_produk LIKE :kode_produk
                 OR pr.nama_produk LIKE :nama_produk
@@ -64,29 +58,19 @@ Route::get('/produk', function (Request $request) {
             $parameter['sku'] = $nilaiPencarian;
         }
 
-
         // FILTER KATEGORI
         if ($kategoriProdukId !== '') {
+            $sql .= ' AND pr.kategori_produk_id = :kategori_produk_id';
 
-            $sql .= ' AND pr.kategori_produk_id =
-                      :kategori_produk_id';
-
-            $parameter['kategori_produk_id'] =
-                (int) $kategoriProdukId;
+            $parameter['kategori_produk_id'] = (int) $kategoriProdukId;
         }
-
 
         $sql .= ' ORDER BY pr.kode_produk';
 
-
         $ambilProduk = $pdo->prepare($sql);
-
         $ambilProduk->execute($parameter);
 
-        $daftarProduk = $ambilProduk->fetchAll(
-            \PDO::FETCH_ASSOC
-        );
-
+        $daftarProduk = $ambilProduk->fetchAll(\PDO::FETCH_ASSOC);
 
         // AMBIL KATEGORI
         $ambilKategori = $pdo->prepare(
@@ -97,10 +81,7 @@ Route::get('/produk', function (Request $request) {
 
         $ambilKategori->execute();
 
-        $daftarKategori = $ambilKategori->fetchAll(
-            \PDO::FETCH_ASSOC
-        );
-
+        $daftarKategori = $ambilKategori->fetchAll(\PDO::FETCH_ASSOC);
 
         return view('produk', compact(
             'daftarProduk',
@@ -109,9 +90,7 @@ Route::get('/produk', function (Request $request) {
             'kategoriProdukId'
         ));
 
-
     } catch (\Throwable $error) {
-
         report($error);
 
         return response(
@@ -122,52 +101,42 @@ Route::get('/produk', function (Request $request) {
 
 })->name('produk.index');
 
-
 // CREATE
 Route::post('/produk', function (Request $request) {
 
     $data = $request->validate([
-
         'kode_produk' => [
             'required',
             'string',
             'size:10',
             'regex:/^[A-Za-z0-9]+$/'
         ],
-
         'nama_produk' => [
             'required',
             'string',
             'min:3',
             'max:100'
         ],
-
         'sku' => [
             'required',
             'string',
             'min:5',
             'max:30'
         ],
-
         'stok' => [
             'required',
             'integer',
             'min:0',
             'max:500'
         ],
-
         'kategori_produk_id' => [
             'required',
             'integer'
         ],
-
     ]);
 
-
     try {
-
         $pdo = DB::connection()->getPdo();
-
 
         // CEK DUPLIKAT
         $cek = $pdo->prepare(
@@ -177,28 +146,16 @@ Route::post('/produk', function (Request $request) {
                 OR sku = :sku'
         );
 
-
         $cek->execute([
-
-            'kode_produk' =>
-                $data['kode_produk'],
-
-            'sku' =>
-                $data['sku']
-
+            'kode_produk' => $data['kode_produk'],
+            'sku' => $data['sku']
         ]);
 
-
         if ((int) $cek->fetchColumn() > 0) {
-
             return back()
                 ->withInput()
-                ->with(
-                    'gagal',
-                    'Kode produk atau SKU sudah digunakan.'
-                );
+                ->with('gagal', 'Kode produk atau SKU sudah digunakan.');
         }
-
 
         // INSERT
         $simpan = $pdo->prepare(
@@ -220,57 +177,33 @@ Route::post('/produk', function (Request $request) {
              )'
         );
 
-
         $simpan->execute([
-
-            'kode_produk' =>
-                $data['kode_produk'],
-
-            'nama_produk' =>
-                $data['nama_produk'],
-
-            'sku' =>
-                $data['sku'],
-
-            'stok' =>
-                $data['stok'],
-
-            'kategori_produk_id' =>
-                $data['kategori_produk_id']
-
+            'kode_produk' => $data['kode_produk'],
+            'nama_produk' => $data['nama_produk'],
+            'sku' => $data['sku'],
+            'stok' => $data['stok'],
+            'kategori_produk_id' => $data['kategori_produk_id']
         ]);
-
 
         return redirect()
             ->route('produk.index')
-            ->with(
-                'berhasil',
-                'Data produk berhasil ditambahkan.'
-            );
-
+            ->with('berhasil', 'Data produk berhasil ditambahkan.');
 
     } catch (\Throwable $error) {
-
         report($error);
 
         return back()
             ->withInput()
-            ->with(
-                'gagal',
-                'Data produk gagal disimpan. Periksa koneksi atau query.'
-            );
+            ->with('gagal', 'Data produk gagal disimpan. Periksa koneksi atau query.');
     }
 
 })->name('produk.store');
-
 
 // EDIT
 Route::get('/produk/{id}/edit', function (int $id) {
 
     try {
-
         $pdo = DB::connection()->getPdo();
-
 
         $ambilProduk = $pdo->prepare(
             'SELECT id,
@@ -283,27 +216,15 @@ Route::get('/produk/{id}/edit', function (int $id) {
              WHERE id = :id'
         );
 
+        $ambilProduk->execute(['id' => $id]);
 
-        $ambilProduk->execute([
-            'id' => $id
-        ]);
-
-
-        $produk = $ambilProduk->fetch(
-            \PDO::FETCH_ASSOC
-        );
-
+        $produk = $ambilProduk->fetch(\PDO::FETCH_ASSOC);
 
         if (!$produk) {
-
             return redirect()
                 ->route('produk.index')
-                ->with(
-                    'gagal',
-                    'Data produk tidak ditemukan.'
-                );
+                ->with('gagal', 'Data produk tidak ditemukan.');
         }
-
 
         $ambilKategori = $pdo->prepare(
             'SELECT id, nama_kategori
@@ -311,39 +232,24 @@ Route::get('/produk/{id}/edit', function (int $id) {
              ORDER BY nama_kategori'
         );
 
-
         $ambilKategori->execute();
 
+        $daftarKategori = $ambilKategori->fetchAll(\PDO::FETCH_ASSOC);
 
-        $daftarKategori =
-            $ambilKategori->fetchAll(
-                \PDO::FETCH_ASSOC
-            );
-
-
-        return view(
-            'produk-edit',
-            compact(
-                'produk',
-                'daftarKategori'
-            )
-        );
-
+        return view('produk-edit', compact(
+            'produk',
+            'daftarKategori'
+        ));
 
     } catch (\Throwable $error) {
-
         report($error);
 
         return redirect()
             ->route('produk.index')
-            ->with(
-                'gagal',
-                'Data produk gagal dibuka untuk diubah.'
-            );
+            ->with('gagal', 'Data produk gagal dibuka untuk diubah.');
     }
 
 })->name('produk.edit');
-
 
 // UPDATE
 Route::put('/produk/{id}', function (
@@ -352,47 +258,38 @@ Route::put('/produk/{id}', function (
 ) {
 
     $data = $request->validate([
-
         'kode_produk' => [
             'required',
             'string',
             'size:10',
             'regex:/^[A-Za-z0-9]+$/'
         ],
-
         'nama_produk' => [
             'required',
             'string',
             'min:3',
             'max:100'
         ],
-
         'sku' => [
             'required',
             'string',
             'min:5',
             'max:30'
         ],
-
         'stok' => [
             'required',
             'integer',
             'min:0',
             'max:500'
         ],
-
         'kategori_produk_id' => [
             'required',
             'integer'
         ],
-
     ]);
 
-
     try {
-
         $pdo = DB::connection()->getPdo();
-
 
         // CEK DUPLIKAT KECUALI DATA SENDIRI
         $cek = $pdo->prepare(
@@ -406,30 +303,17 @@ Route::put('/produk/{id}', function (
                 AND id <> :id'
         );
 
-
         $cek->execute([
-
-            'kode_produk' =>
-                $data['kode_produk'],
-
-            'sku' =>
-                $data['sku'],
-
+            'kode_produk' => $data['kode_produk'],
+            'sku' => $data['sku'],
             'id' => $id
-
         ]);
 
-
         if ((int) $cek->fetchColumn() > 0) {
-
             return back()
                 ->withInput()
-                ->with(
-                    'gagal',
-                    'Kode produk atau SKU sudah digunakan produk lain.'
-                );
+                ->with('gagal', 'Kode produk atau SKU sudah digunakan produk lain.');
         }
-
 
         // UPDATE
         $ubah = $pdo->prepare(
@@ -443,104 +327,61 @@ Route::put('/produk/{id}', function (
              WHERE id = :id'
         );
 
-
         $ubah->execute([
-
-            'kode_produk' =>
-                $data['kode_produk'],
-
-            'nama_produk' =>
-                $data['nama_produk'],
-
-            'sku' =>
-                $data['sku'],
-
-            'stok' =>
-                $data['stok'],
-
-            'kategori_produk_id' =>
-                $data['kategori_produk_id'],
-
+            'kode_produk' => $data['kode_produk'],
+            'nama_produk' => $data['nama_produk'],
+            'sku' => $data['sku'],
+            'stok' => $data['stok'],
+            'kategori_produk_id' => $data['kategori_produk_id'],
             'id' => $id
-
         ]);
-
 
         return redirect()
             ->route('produk.index')
-            ->with(
-                'berhasil',
-                'Data produk berhasil diperbarui.'
-            );
-
+            ->with('berhasil', 'Data produk berhasil diperbarui.');
 
     } catch (\Throwable $error) {
-
         report($error);
 
         return back()
             ->withInput()
-            ->with(
-                'gagal',
-                'Data produk gagal diperbarui. Periksa koneksi atau query.'
-            );
+            ->with('gagal', 'Data produk gagal diperbarui. Periksa koneksi atau query.');
     }
 
 })->name('produk.update');
-
 
 // DELETE
 Route::delete('/produk/{id}', function (int $id) {
 
     try {
-
         $pdo = DB::connection()->getPdo();
-
 
         $hapus = $pdo->prepare(
             'DELETE FROM produk
              WHERE id = :id'
         );
 
-
-        $hapus->execute([
-            'id' => $id
-        ]);
-
+        $hapus->execute(['id' => $id]);
 
         if ($hapus->rowCount() === 0) {
-
             return redirect()
                 ->route('produk.index')
-                ->with(
-                    'gagal',
-                    'Data produk tidak ditemukan.'
-                );
+                ->with('gagal', 'Data produk tidak ditemukan.');
         }
-
 
         return redirect()
             ->route('produk.index')
-            ->with(
-                'berhasil',
-                'Data produk berhasil dihapus.'
-            );
-
+            ->with('berhasil', 'Data produk berhasil dihapus.');
 
     } catch (\Throwable $error) {
-
         report($error);
 
         return redirect()
             ->route('produk.index')
-            ->with(
-                'gagal',
-                'Data gagal dihapus. Periksa koneksi atau relasi database.'
-            );
+            ->with('gagal', 'Data gagal dihapus. Periksa koneksi atau relasi database.');
     }
 
 })->name('produk.destroy');
 
-Route::get('/buku', [BukuController::class, 'index']);
-
-Route::get('/buku/{kode}', [BukuController::class, 'show']);
+// CRUD BUKU MENGGUNAKAN ELOQUENT
+Route::resource('buku', BukuController::class)->except('show');
