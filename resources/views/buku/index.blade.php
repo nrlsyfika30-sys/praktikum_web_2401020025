@@ -7,6 +7,15 @@
 
     <h1>Daftar Buku</h1>
 
+    <!-- Informasi pengguna yang sedang login -->
+    <p>Masuk sebagai {{ auth()->user()->name }}</p>
+
+    <!-- Form logout -->
+    <form method="POST" action="{{ route('logout') }}">
+        @csrf
+        <button type="submit">Keluar</button>
+    </form>
+
     @if (session('status'))
         <p>{{ session('status') }}</p>
     @endif
