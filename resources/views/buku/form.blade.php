@@ -58,5 +58,6 @@
         <a href="{{ route('buku.index') }}">Kembali ke Daftar Buku</a>
     </p>
 
+    <hr>
 </body>
 </html>
