@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Rancangan Daftar Buku - Admin</title>
+</head>
+<body>
+    <h1>Rancangan Daftar Buku</h1>
+
+    <p>Masuk sebagai Mahasiswa Praktikum (admin)</p>
+    <form method="POST" action="#">
+        <button type="submit">Keluar</button>
+    </form>
+
+    <p><a href="#">Tambah Buku</a></p>
+
+    <form method="GET" action="#">
+        <p>
+            <label for="cari">Cari judul</label>
+            <input type="text" id="cari" name="cari" value="Laravel" maxlength="100">
+        </p>
+        <p>
+            <label for="kategori_id">Kategori</label>
+            <select id="kategori_id" name="kategori_id">
+                <option value="">Semua</option>
+                <option value="1">Pemrograman</option>
+            </select>
+        </p>
+        <button type="submit">Terapkan</button>
+    </form>
+
+    <br>
+    <table border="1">
+        <tr>
+            <th>Kode</th>
+            <th>Judul</th>
+            <th>Kategori</th>
+            <th>Aksi</th>
+        </tr>
+        <tr>
+            <td>BK002</td>
+            <td>Belajar Laravel</td>
+            <td>Pemrograman</td>
+            <td>
+                <a href="#">Ubah</a>
+                <button type="button">Hapus</button>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
